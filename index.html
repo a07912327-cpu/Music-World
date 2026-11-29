@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Artists, release dates, countries, genres, Top 100 and your favorites.">
+<title>Music World</title>
+<style>
+:root{--bg:#0e0b16;--card:#1a1528;--line:#2e2745;--text:#f4f1fb;--mute:#a79fc0;--a:#8b5cf6;--b:#ec4899}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(14,11,22,.95);border-bottom:1px solid var(--line)}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+.brand{display:block;padding:12px 0 6px;font-size:22px;font-weight:800;color:var(--text);text-decoration:none}
+.brand span{background:linear-gradient(90deg,var(--a),var(--b));-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{display:flex;gap:6px;overflow-x:auto;padding-bottom:10px}
+nav a,.chip{white-space:nowrap;padding:7px 14px;border-radius:99px;border:1px solid var(--line);color:var(--mute);text-decoration:none;background:none;font:inherit;font-size:14px;cursor:pointer}
+nav a.on,.chip.on{background:linear-gradient(90deg,var(--a),var(--b));border-color:transparent;color:#fff}
+main{padding:22px 0 50px;min-height:70vh}
+h1{margin:0 0 4px;font-size:28px;line-height:1.2}
+h2{font-size:20px;margin:28px 0 12px}
+p.sub{color:var(--mute);margin:0 0 18px}
+input[type=search],select{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;display:flex;gap:12px;align-items:center}
+.card .info{flex:1;min-width:0}
+.name{background:none;border:0;padding:0;color:var(--text);font:inherit;font-weight:700;text-align:left;cursor:pointer}
+.name:hover{text-decoration:underline}
+small{color:var(--mute);display:block}
+.av{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:800;border:0;color:#fff;cursor:pointer}
+.heart{background:none;border:0;font-size:24px;cursor:pointer;color:var(--mute);padding:4px}
+.heart.on{color:var(--b)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn{display:inline-block;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:700;text-decoration:none;color:#fff;border:0;cursor:pointer}
+.sp{background:#137a3a}.yt{background:#c4161c}.ig{background:#a8307f}.alt{background:var(--line)}
+.row{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.row .info{flex:1;min-width:180px}
+.rank{width:40px;color:var(--mute);font-weight:800}
+.hero{border-radius:20px;padding:28px 20px;background:linear-gradient(135deg,#4c1d95,#9d174d)}
+.hero p{margin:8px 0 0}
+.vs{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:stretch}
+.vs .side{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;text-align:center}
+.vs .side .av{margin:0 auto 10px}
+.vs b.v{align-self:center;font-size:22px;color:var(--b)}
+.bar{height:12px;background:var(--line);border-radius:99px;overflow:hidden;margin:8px 0}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--a),var(--b))}
+dialog{width:min(560px,92vw);max-height:85vh;overflow:auto;background:var(--card);color:var(--text);border:1px solid var(--line);border-radius:20px;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.75)}
+.close{float:right}
+footer{border-top:1px solid var(--line);padding:20px 0;color:var(--mute);font-size:13px}
+footer a{color:var(--mute)}
+@media(max-width:520px){.vs{grid-template-columns:1fr}.vs b.v{text-align:center}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<a class="brand" href="#home">🎵 <span>Music World</span></a>
+<nav id="nav"></nav>
+</div></header>
+<main class="wrap" id="app"><noscript>Please turn on JavaScript to use this site.</noscript></main>
+<footer><div class="wrap">Site by a07912327. Fan-made, not affiliated with Spotify, YouTube or any artist.</div></footer>
+<dialog id="modal" aria-label="Artist details"></dialog>
+
+<script>
+"use strict";
+/* ===== DATA: edit these lists to add your own artists and songs ===== */
+/* [name, country, genres, role, story, popular songs, instagram handle] */
+const A = [
+["Taylor Swift","USA",["Pop"],"Singer","Started in country music as a teenager in Nashville, then became one of the biggest pop stars in the world. Her Eras Tour (2023–2024) broke touring records.",["Anti-Hero","Cruel Summer","Love Story"],"taylorswift"],
+["Bruno Mars","USA",["Pop","R&B"],"Singer","Born in Hawaii, he performed from early childhood and wrote hits for others before his own career took off. He is also half of the duo Silk Sonic.",["Uptown Funk","Just the Way You Are","Die With A Smile"],"brunomars"],
+["The Weeknd","Canada",["Pop","R&B"],"Singer","Abel Tesfaye from Toronto first shared mixtapes anonymously in 2011 before becoming a global pop and R&B star.",["Blinding Lights","Starboy","The Hills"],"theweeknd"],
+["Billie Eilish","USA",["Pop"],"Singer","Broke through as a teenager with songs made at home with her brother Finneas.",["bad guy","Ocean Eyes","BIRDS OF A FEATHER"],"billieeilish"],
+["Ariana Grande","USA",["Pop","R&B"],"Singer","Began on Broadway and TV before becoming known for her wide vocal range.",["7 rings","thank u, next","Into You"],"arianagrande"],
+["Lady Gaga","USA",["Pop"],"Singer","A New York performer who broke out in 2008 and became famous for bold style. She is also an award-winning actress.",["Bad Romance","Poker Face","Die With A Smile"],"ladygaga"],
+["Rihanna","Barbados",["Pop","R&B"],"Singer","Discovered in Barbados as a teenager, she became a global hitmaker and later built the Fenty business brand.",["Umbrella","Diamonds","We Found Love"],"badgalriri"],
+["Bad Bunny","Puerto Rico",["Rap","Latin"],"Rapper","Worked at a supermarket while posting songs online, then took Spanish-language music to the top of world charts.",["Tití Me Preguntó","DtMF","Me Porto Bonito"],"badbunnypr"],
+["Drake","Canada",["Rap","R&B"],"Rapper","Acted in the TV show Degrassi before becoming one of the most streamed rappers ever.",["God's Plan","Hotline Bling","One Dance"],"champagnepapi"],
+["Kendrick Lamar","USA",["Rap"],"Rapper","From Compton, California. Known for storytelling, he won the 2018 Pulitzer Prize for Music for DAMN.",["HUMBLE.","Not Like Us","Alright"],"kendricklamar"],
+["Eminem","USA",["Rap"],"Rapper","Grew up in the Detroit area, made his name in rap battles and was signed by Dr. Dre's label.",["Lose Yourself","Without Me","Stan"],"eminem"],
+["Travis Scott","USA",["Rap"],"Rapper","A Houston rapper and producer known for dark, atmospheric sound and high-energy shows.",["SICKO MODE","goosebumps","FE!N"],"travisscott"],
+["Nicki Minaj","USA",["Rap","Pop"],"Rapper","Born in Trinidad and raised in Queens, she became one of the most successful female rappers.",["Super Bass","Anaconda","Starships"],"nickiminaj"],
+["SZA","USA",["R&B"],"Singer","Her albums Ctrl and SOS made her a leading voice in modern R&B.",["Kill Bill","Snooze","Good Days"],"sza"],
+["Frank Ocean","USA",["R&B"],"Singer","A songwriter from the Odd Future circle whose albums Channel Orange and Blonde are highly praised.",["Thinkin Bout You","Pink + White","Nights"],""],
+["Adele","UK",["Pop","R&B"],"Singer","A London singer whose albums, named after her age, made her famous for powerful ballads.",["Rolling in the Deep","Hello","Someone Like You"],"adele"],
+["Ed Sheeran","UK",["Pop"],"Singer","Played countless small gigs with a guitar and loop pedal before his global breakthrough.",["Shape of You","Perfect","Thinking Out Loud"],"teddysphotos"],
+["Dua Lipa","UK",["Pop"],"Singer","A London-born singer of Kosovo Albanian heritage who posted covers online as a teenager.",["Don't Start Now","Levitating","New Rules"],"dualipa"],
+["Harry Styles","UK",["Pop","Rock"],"Singer","Rose to fame in One Direction, then launched a successful solo career.",["As It Was","Watermelon Sugar","Sign of the Times"],"harrystyles"],
+["Central Cee","UK",["Rap","Drill"],"Rapper","A West London rapper who helped bring UK drill to listeners worldwide.",["Doja","Obsessed With You","Sprinter"],"centralcee"],
+["Pop Smoke","USA",["Rap","Drill"],"Rapper","A leading voice of Brooklyn drill. He died in 2020 at age 20.",["Dior","Welcome to the Party","For the Night"],""],
+["Chief Keef","USA",["Rap","Drill"],"Rapper","A Chicago teenager whose 2012 songs helped spread drill far beyond his city.",["I Don't Like","Love Sosa","Faneto"],""],
+["Queen","UK",["Rock"],"Band","Formed in London around 1970, with Freddie Mercury as frontman. Famous for huge live shows.",["Bohemian Rhapsody","Don't Stop Me Now","We Will Rock You"],"officialqueenmusic"],
+["Coldplay","UK",["Rock","Pop"],"Band","Formed by university friends in London and grew into a stadium band.",["Yellow","Viva La Vida","Fix You"],"coldplay"],
+["Arctic Monkeys","UK",["Rock"],"Band","A Sheffield band whose early songs spread among fans online before their record-breaking debut album.",["Do I Wanna Know?","505","R U Mine?"],"arcticmonkeys"],
+["Linkin Park","USA",["Rock"],"Band","Mixed rock and rap on Hybrid Theory (2000). After Chester Bennington's death in 2017, they returned in 2024 with Emily Armstrong.",["In the End","Numb","The Emptiness Machine"],"linkinpark"],
+["BTS","Korea",["K-Pop","Pop"],"Group","Seven members who debuted in 2013 and took K-pop to new global heights. Returned as a full group in 2026 with the album ARIRANG.",["Dynamite","Butter","Spring Day"],"bts.bighitofficial"],
+["BLACKPINK","Korea",["K-Pop","Pop"],"Group","Jisoo, Jennie, Rosé and Lisa debuted in 2016 and became one of the world's biggest girl groups.",["DDU-DU DDU-DU","How You Like That","Pink Venom"],"blackpinkofficial"],
+["Stray Kids","Korea",["K-Pop","Rap"],"Group","A group known for producing much of its own music, with the in-house team 3RACHA.",["God's Menu","MANIAC","S-Class"],"realstraykids"],
+["SEVENTEEN","Korea",["K-Pop","Pop"],"Group","A 13-member group known for sharp choreography and self-made music.",["Very Nice","God of Music","Super"],"saythename_17"],
+["Louis Armstrong","USA",["Jazz"],"Singer","A trumpeter and singer from New Orleans who shaped the history of jazz.",["What a Wonderful World","Hello, Dolly!","West End Blues"],""],
+["Ella Fitzgerald","USA",["Jazz"],"Singer","Often called the First Lady of Song, loved for her clear voice and scat singing.",["Dream a Little Dream of Me","Summertime","Mack the Knife"],""],
+["Miles Davis","USA",["Jazz"],"Musician","A trumpeter who changed jazz several times. Kind of Blue (1959) is a classic.",["So What","Blue in Green","Freddie Freeloader"],""],
+["Norah Jones","USA",["Jazz","Pop"],"Singer","Her 2002 debut Come Away With Me mixed jazz, pop and country and won several Grammys.",["Don't Know Why","Come Away With Me","Sunrise"],"norahjones"],
+["Kordhell","UK",["Phonk"],"Producer","A producer known for aggressive drift phonk that spread through short videos.",["Murder In My Mind","Live Another Day"],""],
+["DVRST","Russia",["Phonk"],"Producer","A producer whose track Close Eyes became one of the best-known phonk songs.",["Close Eyes"],""],
+["Yulduz Usmonova","Uzbekistan",["Pop"],"Singer","Born in Margilan in 1963, one of the most popular Uzbek singers. She sings in Uzbek and Persian.",[],""],
+["Sevara Nazarkhan","Uzbekistan",["Pop","Folk"],"Singer","A singer, songwriter and musician born in Andijan who blends Uzbek tradition with modern sound.",["Yol Bolsin"],""],
+["Shahzoda","Uzbekistan",["Pop"],"Singer","Stage name of Zilola Musaeva, a pop and dance singer born in Tashkent in 1979.",[],""],
+["Lola Yuldasheva","Uzbekistan",["Pop"],"Singer","A singer, songwriter and film actress born in Samarkand in 1985, known simply as Lola.",[],""],
+["Ziyoda","Uzbekistan",["Pop","R&B"],"Singer","A Tashkent-born singer (1989) known for contemporary and folk pop.",["Xayr dema"],""],
+["Rayhon","Uzbekistan",["Pop"],"Singer","A popular singer from a well-known film family; her father is actor Otabek Ganiyev.",[],""],
+["Munisa Rizayeva","Uzbekistan",["Pop","R&B"],"Singer","A pop and R&B singer known for her visual style and social media presence.",[],""],
+["Konsta","Uzbekistan",["Rap"],"Rapper","Sharif Abdullaev raps in Uzbek about social issues, a style he calls conscious rap.",["Odamlar nima deydi","Sariq jiletka","Xavo"],""],
+["Shoxrux","Uzbekistan",["Rap","Pop"],"Rapper","A Tashkent rapper and singer born in 1986, who became known in 2004 with Xayr bevafo.",["Xayr bevafo","O'zbegim","Ota ona"],""]
+].map(([name,country,genres,role,story,songs,ig])=>({name,country,genres,role,story,songs,ig}));
+
+/* [song, artist, release date YYYY-MM-DD] */
+const NEW = [
+["Come Back Home","Blondie","2026-11-20"],["Losing Hand","Kane Brown","2026-11-20"],["A Place To Go","The Kid LAROI","2026-11-20"],["Say Less","Beth McCarthy","2026-11-20"],
+["Hate Sleeping Alone","Drake","2026-11-13"],["Big Shot","Chxrry & Rema","2026-11-13"],["Take Me Home (4 Christmas)","Olivia Rodrigo","2026-11-05"]];
+const HITS = [
+["Die With A Smile","Lady Gaga & Bruno Mars","2024-08-16"],["Not Like Us","Kendrick Lamar","2024-05-04"],["Espresso","Sabrina Carpenter","2024-04-11"],["Kill Bill","SZA","2022-12-09"],
+["Anti-Hero","Taylor Swift","2022-10-21"],["Doja","Central Cee","2022-07-21"],["As It Was","Harry Styles","2022-04-01"],["Butter","BTS","2021-05-21"],["Dynamite","BTS","2020-08-21"],
+["God's Menu","Stray Kids","2020-06-17"],["Blinding Lights","The Weeknd","2019-11-29"],["bad guy","Billie Eilish","2019-03-29"],["7 rings","Ariana Grande","2019-01-18"],
+["DDU-DU DDU-DU","BLACKPINK","2018-06-15"],["God's Plan","Drake","2018-01-19"],["HUMBLE.","Kendrick Lamar","2017-03-30"],["Shape of You","Ed Sheeran","2017-01-06"],
+["Hello","Adele","2015-10-23"],["Uptown Funk","Mark Ronson ft. Bruno Mars","2014-11-10"],["Do I Wanna Know?","Arctic Monkeys","2013-06-19"],["Rolling in the Deep","Adele","2010-11-29"],
+["Umbrella","Rihanna","2007-03-29"],["Lose Yourself","Eminem","2002-10-28"],["Yellow","Coldplay","2000-06-26"],["Billie Jean","Michael Jackson","1983-01-02"],["Bohemian Rhapsody","Queen","1975-10-31"]];
+
+/* Spotify monthly listeners in millions, 28 November 2026 (spotifystats.com / kworb.net), in rank order */
+const TOP = `Bruno Mars:122.9|The Weeknd:117.8|Rihanna:116.1|Justin Bieber:115.0|Lady Gaga:100.1|Ariana Grande:99.9|Taylor Swift:96.1|Drake:94.0|Coldplay:90.1|Bad Bunny:89.7|Michael Jackson:86.7|Katy Perry:85.9|Ed Sheeran:83.5|Shakira:83.3|David Guetta:79.3|Billie Eilish:78.0|Maroon 5:76.3|SZA:76.0|Olivia Rodrigo:75.0|Sia:74.9|Lana Del Rey:73.9|Eminem:73.4|Pitbull:73.2|J Balvin:71.6|KAROL G:71.5|Dua Lipa:71.5|Kanye West:70.8|Calvin Harris:70.6|Tame Impala:68.4|Kendrick Lamar:68.2|Daddy Yankee:68.1|Harry Styles:64.5|Travis Scott:63.9|Black Eyed Peas:62.1|Beyoncé:61.1|Post Malone:60.7|Adele:59.8|Mariah Carey:57.5|Arctic Monkeys:57.3|Miley Cyrus:57.0|Shreya Ghoshal:56.8|Linkin Park:56.5|Justin Timberlake:56.3|Doja Cat:55.9|Sean Paul:55.8|sombr:55.3|Britney Spears:55.1|Fuerza Regida:55.1|Sam Smith:55.0|Sabrina Carpenter:54.6|Chris Brown:54.4|Rauw Alejandro:54.3|Elton John:54.3|Arijit Singh:54.3|Halsey:54.2|Queen:54.0|Tate McRae:53.7|Alicia Keys:53.5|Shawn Mendes:53.4|Future:52.5|Imagine Dragons:52.4|Marshmello:52.2|Ellie Goulding:52.2|Ozuna:51.9|Olivia Dean:51.5|JAY-Z:51.2|The Chainsmokers:50.8|Madonna:50.4|Zara Larsson:50.3|JENNIE:50.2|Pritam:50.1|The Neighbourhood:49.9|Khalid:49.8|Anuel AA:49.0|Fleetwood Mac:48.9|Maluma:48.7|P!nk:47.9|Lil Wayne:47.9|Radiohead:47.1|USHER:46.8|Camila Cabello:46.5|Charlie Puth:46.4|Grand Theft Auto VI:46.4|Ne-Yo:46.1|Don Toliver:45.9|OneRepublic:45.7|Wiz Khalifa:45.4|DJ Snake:45.3|Nicki Minaj:45.1|A.R. Rahman:45.0|50 Cent:45.0|Kesha:44.8|Myke Towers:44.7|Farruko:44.5|ADÉLA:44.0|Red Hot Chili Peppers:43.6|Peso Pluma:43.0|Metro Boomin:42.7|Swae Lee:42.6|One Direction:42.6`.split("|").map(x=>{const [name,m]=x.split(":");return{name,m}});
+
+/* Underrated picks: [name, genre, why] */
+const UNDER = [
+["Little Simz","Rap","Sharp, personal writing with rich live-band production."],
+["JID","Rap","Fast, technical flows that reward repeat listening."],
+["Smino","Rap / R&B","A playful, melodic voice that is hard to copy."],
+["Cleo Sol","R&B","Warm, calm soul songs."],
+["Men I Trust","Indie Pop","Soft, groovy tracks from Canada."],
+["Yebba","R&B / Soul","A remarkable singer with gospel roots."],
+["Wolf Alice","Rock","A British band that moves from quiet to loud with ease."],
+["Samara Joy","Jazz","A young singer with a classic jazz sound."],
+["Konsta","Uzbek Rap","Thoughtful Uzbek lyrics about everyday society."]];
+
+const GENRES = ["Rap","Pop","Rock","R&B","Drill","Phonk","K-Pop","Jazz"];
+const COUNTRIES = ["Uzbekistan","USA","UK","Korea","Canada","Puerto Rico","Barbados","Russia"];
+const FLAG = {Uzbekistan:"🇺🇿",USA:"🇺🇸",UK:"🇬🇧",Korea:"🇰🇷",Canada:"🇨🇦","Puerto Rico":"🇵🇷",Barbados:"🇧🇧",Russia:"🇷🇺"};
+const PAGES = [["home","Home"],["artists","Artists"],["releases","Releases"],["countries","Countries"],["genres","Genres"],["versus","Rapper vs Singer"],["top100","Top 100"],["underrated","Underrated"],["favorites","Favorites"]];
+
+/* ===== APP ===== */
+const $ = s => document.querySelector(s);
+const app = $("#app"), modal = $("#modal");
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm = s => s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9а-яё&]/g,"");
+const load = (k,d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v ?? d; } catch { return d; } };
+const save = (k,v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
+let favs = load("mw-favs", []);
+if (!Array.isArray(favs)) favs = [];
+let votes = load("mw-votes", {Rapper:0,Singer:0});
+const find = n => A.find(a => a.name === n);
+
+function links(q, ig) {
+  const e = encodeURIComponent(q);
+  return `<div class="links"><a class="btn sp" target="_blank" rel="noopener" href="https://open.spotify.com/search/${e}">Spotify</a><a class="btn yt" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=${e}">YouTube</a>${ig?`<a class="btn ig" target="_blank" rel="noopener" href="https://www.instagram.com/${esc(ig)}/">Instagram</a>`:""}</div>`;
+}
+function avatar(name) {
+  let h = 0; for (const c of name) h = (h*31 + c.charCodeAt(0)) % 360;
+  const ini = name.split(" ").map(w=>w[0]).slice(0,2).join("").toUpperCase();
+  const tag = find(name) ? "button" : "span";
+  return `<${tag} class="av" ${find(name)?`data-open="${esc(name)}" aria-label="Open ${esc(name)}"`:""} style="background:linear-gradient(135deg,hsl(${h} 65% 45%),hsl(${(h+60)%360} 65% 35%))">${esc(ini)}</${tag}>`;
+}
+function heart(name) {
+  const on = favs.includes(name);
+  return `<button class="heart ${on?"on":""}" data-fav="${esc(name)}" aria-pressed="${on}" aria-label="Favorite ${esc(name)}">${on?"♥":"♡"}</button>`;
+}
+const card = a => `<div class="card">${avatar(a.name)}<div class="info"><button class="name" data-open="${esc(a.name)}">${esc(a.name)}</button><small>${FLAG[a.country]||""} ${esc(a.country)} · ${esc(a.genres.join(", "))}</small></div>${heart(a.name)}</div>`;
+const grid = list => list.length ? `<div class="grid">${list.map(card).join("")}</div>` : `<p class="sub">No artists found here yet.</p>`;
+const fmt = d => new Date(d+"T00:00:00Z").toLocaleDateString("en-GB",{day:"numeric",month:"long",year:"numeric",timeZone:"UTC"});
+const songRow = ([s,a,d]) => `<div class="row"><div class="info"><b>${esc(s)}</b><small>${esc(a)}${d?" · "+fmt(d):""}</small></div>${links(a+" "+s)}</div>`;
+const chips = (items, cur, attr) => `<div class="chips">${items.map(i=>`<button class="chip ${i===cur?"on":""}" ${attr}="${esc(i)}">${FLAG[i]?FLAG[i]+" ":""}${esc(i)}</button>`).join("")}</div>`;
+
+const state = {q:"",cat:"All",country:"Uzbekistan",genre:"Rap",rq:"",tq:"",pair:null,voted:null};
+
+function artistResults() {
+  const q = norm(state.q);
+  return grid(A.filter(a => (state.cat==="All" || a.genres.includes(state.cat)) && (!q || norm([a.name,a.country,a.role,...a.genres,...a.songs].join(" ")).includes(q))));
+}
+function releaseResults() {
+  const q = norm(state.rq), f = l => l.filter(r => !q || norm(r.join(" ")).includes(q));
+  const n = f(NEW), h = f(HITS);
+  return (n.length?`<h2>New in November 2026</h2>${n.map(songRow).join("")}`:"") + (h.length?`<h2>Big hits by release date</h2>${h.map(songRow).join("")}`:"") + (!n.length&&!h.length?`<p class="sub">No songs found.</p>`:"");
+}
+function topRow(t, i) {
+  return `<div class="row"><span class="rank">#${i+1}</span><div class="info">${find(t.name)?`<button class="name" data-open="${esc(t.name)}">${esc(t.name)}</button>`:`<b>${esc(t.name)}</b>`}<small>${t.m}M monthly listeners</small></div>${links(t.name)}${heart(t.name)}</div>`;
+}
+function topResults() {
+  const q = norm(state.tq);
+  return TOP.map((t,i)=>[t,i]).filter(([t])=>!q||norm(t.name).includes(q)).map(([t,i])=>topRow(t,i)).join("") || `<p class="sub">Not in the Top 100.</p>`;
+}
+function newPair() {
+  const pick = role => { const l = A.filter(a=>a.role===role); return l[Math.floor(Math.random()*l.length)]; };
+  state.pair = [pick("Rapper"), pick("Singer")]; state.voted = null;
+}
+
+const views = {
+  home: () => `<div class="hero"><h1>Discover music from around the world</h1><p>Artists and their stories, release dates, charts and your own favorites.</p><div class="links"><a class="btn alt" href="#artists">Explore artists</a><a class="btn alt" href="#top100">See the Top 100</a></div></div>
+    <h2>Just released</h2>${NEW.slice(0,4).map(songRow).join("")}
+    <h2>Featured artists</h2>${grid(["Konsta","The Weeknd","BTS","Taylor Swift","Kendrick Lamar","Yulduz Usmonova"].map(find))}`,
+  artists: () => `<h1>Artists</h1><p class="sub">Tap an artist for their story, popular songs and links.</p><input type="search" id="q" placeholder="Search artist, song, country or genre" aria-label="Search artists" value="${esc(state.q)}">${chips(["All",...GENRES],state.cat,"data-cat")}<div id="results">${artistResults()}</div>`,
+  releases: () => `<h1>Song release dates</h1><p class="sub">Spotify and YouTube buttons open a search for each song.</p><input type="search" id="rq" placeholder="Search song or artist" aria-label="Search songs" value="${esc(state.rq)}"><div id="results">${releaseResults()}</div>`,
+  countries: () => `<h1>Country Explorer</h1><p class="sub">Choose a country.</p>${chips(COUNTRIES,state.country,"data-country")}${grid(A.filter(a=>a.country===state.country))}`,
+  genres: () => `<h1>Genre Explorer</h1><p class="sub">Choose a genre.</p>${chips(GENRES,state.genre,"data-genre")}${grid(A.filter(a=>a.genres.includes(state.genre)))}`,
+  versus: () => {
+    if (!state.pair) newPair();
+    const total = votes.Rapper + votes.Singer, pct = total ? Math.round(votes.Rapper/total*100) : 50;
+    const side = a => `<div class="side">${avatar(a.name)}<small>${a.role}</small><b>${esc(a.name)}</b><small>${esc(a.songs[0]||a.country)}</small><div class="links" style="justify-content:center"><button class="btn ${state.voted===a.name?"sp":"alt"}" data-vote="${esc(a.name)}" ${state.voted?"disabled":""}>${state.voted===a.name?"Your pick ✓":"Vote"}</button></div></div>`;
+    return `<h1>Rapper vs Singer</h1><p class="sub">Who do you pick?</p><div class="vs">${side(state.pair[0])}<b class="v">VS</b>${side(state.pair[1])}</div><div class="links"><button class="btn ig" data-next>Next battle →</button><button class="btn alt" data-reset>Reset score</button></div><h2>Your score</h2><p>Rappers ${votes.Rapper} — Singers ${votes.Singer}</p><div class="bar"><i style="width:${pct}%"></i></div><small>Saved on this device only.</small>`;
+  },
+  top100: () => `<h1>Top 100 worldwide artists</h1><p class="sub">Ranked by Spotify monthly listeners on 28 November 2026. Source: <a style="color:inherit" target="_blank" rel="noopener" href="https://spotifystats.com/top-artists">spotifystats.com</a> (data from kworb.net). This list does not update by itself.</p><input type="search" id="tq" placeholder="Search the Top 100" aria-label="Search Top 100" value="${esc(state.tq)}"><div id="results" style="margin-top:14px">${topResults()}</div>`,
+  underrated: () => `<h1>Underrated artists</h1><p class="sub">Hand-picked suggestions worth a listen. This is opinion, not a chart.</p>${UNDER.map(([n,g,w])=>`<div class="row">${avatar(n)}<div class="info"><b>${esc(n)}</b><small>${esc(g)} · ${esc(w)}</small>${links(n)}</div>${heart(n)}</div>`).join("")}`,
+  favorites: () => `<h1>Your favorites</h1><p class="sub">Saved in this browser on this device.</p>${favs.length?favs.map(n=>`<div class="row">${avatar(n)}<div class="info">${find(n)?`<button class="name" data-open="${esc(n)}">${esc(n)}</button>`:`<b>${esc(n)}</b>`}${links(n)}</div>${heart(n)}</div>`).join(""):`<p>No favorites yet. Tap ♡ next to any artist.</p>`}`
+};
+
+const page = () => { const p = location.hash.slice(1); return Object.hasOwn(views,p) ? p : "home"; };
+function render() {
+  const p = page();
+  $("#nav").innerHTML = PAGES.map(([id,t])=>`<a href="#${id}" class="${id===p?"on":""}">${t}</a>`).join("");
+  app.innerHTML = views[p]();
+}
+function openArtist(name) {
+  const a = find(name); if (!a) return;
+  modal.innerHTML = `<button class="btn alt close" data-close>✕ Close</button>${avatar(a.name)}<h1>${esc(a.name)}</h1><small>${FLAG[a.country]||""} ${esc(a.country)} · ${esc(a.role)} · ${esc(a.genres.join(", "))}</small><div data-heart>${heart(a.name)}</div><h2>Story</h2><p>${esc(a.story)}</p>${links(a.name,a.ig)}<h2>Popular songs</h2>${a.songs.length?a.songs.map(s=>songRow([s,a.name])).join(""):`<p class="sub">Use the buttons above to hear their popular songs.</p>`}`;
+  if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
+}
+
+document.addEventListener("click", e => {
+  if (e.target === modal) return modal.close();
+  const t = e.target.closest("button"); if (!t) return;
+  const d = t.dataset;
+  if ("close" in d) return modal.close();
+  if (d.open) return openArtist(d.open);
+  if (d.fav) {
+    favs = favs.includes(d.fav) ? favs.filter(n=>n!==d.fav) : [...favs,d.fav];
+    save("mw-favs",favs);
+    const y = scrollY; render(); scrollTo(0,y);
+    if (modal.open) { const h = modal.querySelector("[data-heart]"); if (h) h.innerHTML = heart(d.fav); }
+    return;
+  }
+  if (d.cat) state.cat = d.cat;
+  else if (d.country) state.country = d.country;
+  else if (d.genre) state.genre = d.genre;
+  else if (d.vote) { const a = find(d.vote); state.voted = a.name; votes[a.role]++; save("mw-votes",votes); }
+  else if ("next" in d) newPair();
+  else if ("reset" in d) { votes = {Rapper:0,Singer:0}; save("mw-votes",votes); }
+  else return;
+  render();
+});
+document.addEventListener("input", e => {
+  const fn = {q:artistResults, rq:releaseResults, tq:topResults}[e.target.id];
+  if (!fn) return;
+  state[e.target.id] = e.target.value;
+  $("#results").innerHTML = fn();
+});
+addEventListener("hashchange", () => { if (modal.open) modal.close(); render(); scrollTo(0,0); });
+render();
+</script>
+</body>
+</html>
